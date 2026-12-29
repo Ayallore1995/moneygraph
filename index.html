@@ -4,11 +4,11 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#0b0e14">
-<meta name="description" content="SpendLens — offline-first personal spending analytics. Classifies bank & wallet transactions, tracks budgets, and backs up to Google Drive.">
+<meta name="description" content="Money Graph — offline-first personal spending analytics. Classifies bank & wallet transactions, tracks budgets, and backs up to Google Drive.">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<title>SpendLens — Personal Spending Analytics</title>
+<title>Money Graph — Personal Spending Analytics</title>
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='11' cy='11' r='8' fill='none' stroke='%236c8cff' stroke-width='2'/%3E%3Cline x1='17' y1='17' x2='22' y2='22' stroke='%236c8cff' stroke-width='2' stroke-linecap='round'/%3E%3Cpolyline points='7.5,12.5 10,9.5 12.5,11.5 15,8' fill='none' stroke='%233ddc97' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
 <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='5' fill='%230b0e14'/%3E%3Ccircle cx='11' cy='11' r='7' fill='none' stroke='%236c8cff' stroke-width='2'/%3E%3Cline x1='16.5' y1='16.5' x2='21' y2='21' stroke='%236c8cff' stroke-width='2' stroke-linecap='round'/%3E%3Cpolyline points='7.5,12 10,9.5 12.5,11.5 15,8' fill='none' stroke='%233ddc97' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
@@ -152,9 +152,9 @@
         <div class="settings-list">
           <button id="btnSyncGmail" class="btn btn-ghost settings-btn" title="Sync spends from Gmail via your Apps Script Web App — click again while syncing to stop &amp; resume later">🔄 Sync Gmail</button>
           <p class="settings-hint">Pulls spends from Gmail through your Apps Script Web App. Click again while syncing to stop — progress is saved and you can resume later.</p>
-          <button id="btnBackupNow" class="btn btn-ghost settings-btn" title="Save a full backup of all SpendLens data to the ‘SpendLens Backups’ folder in your Google Drive">💾 Backup to Drive now</button>
+          <button id="btnBackupNow" class="btn btn-ghost settings-btn" title="Save a full backup of all Money Graph data to the ‘Money Graph Backups’ folder in your Google Drive">💾 Backup to Drive now</button>
           <p class="settings-hint">Uses the same Apps Script URL &amp; token as Gmail Sync. The app also auto-backs-up once per day whenever you open it (latest save of the day wins).</p>
-          <button id="btnDownloadBackup" class="btn btn-ghost settings-btn" title="Download a full backup of all SpendLens data as a JSON file — no internet or setup needed">⬇ Download backup JSON</button>
+          <button id="btnDownloadBackup" class="btn btn-ghost settings-btn" title="Download a full backup of all Money Graph data as a JSON file — no internet or setup needed">⬇ Download backup JSON</button>
           <p class="settings-hint">Saves a full JSON backup straight to this device — works offline, and is the easiest way to move your data to a new phone.</p>
         </div>
       </div>
@@ -162,8 +162,8 @@
       <div class="card settings-card">
         <h2 class="card-title">📦 Import / Export</h2>
         <div class="settings-list">
-          <button id="btnImport" class="btn btn-ghost settings-btn" title="Import SpendLens backup JSON, Axio CSV, Swiggy raw JSON, or Gmail export JSON">⬆ Import</button>
-          <p class="settings-hint">Accepts SpendLens backup JSON, Axio CSV, Swiggy raw JSON, or Gmail export JSON.</p>
+          <button id="btnImport" class="btn btn-ghost settings-btn" title="Import Money Graph backup JSON, Axio CSV, Swiggy raw JSON, or Gmail export JSON">⬆ Import</button>
+          <p class="settings-hint">Accepts Money Graph backup JSON, Axio CSV, Swiggy raw JSON, or Gmail export JSON.</p>
           <button id="btnExport" class="btn btn-ghost settings-btn" title="Export visible expenses as CSV">⬇ Export CSV</button>
           <p class="settings-hint">Exports the rows currently visible in the Transactions list.</p>
         </div>
@@ -178,7 +178,7 @@
         </div>
       </div>
 
-      <footer class="footer">Data is stored locally in your browser · SpendLens</footer>
+      <footer class="footer">Data is stored locally in your browser · Money Graph</footer>
     </section>
 
   </main>

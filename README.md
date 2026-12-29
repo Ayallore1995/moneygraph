@@ -1,6 +1,6 @@
-# SpendLens Mobile
+# Money Graph
 
-Phone-first personal spending analytics app. 100% client-side — all data lives on
+Phone-first personal spending analytics app (formerly SpendLens). 100% client-side — all data lives on
 your device (IndexedDB) and in your own Google Drive backups via your personal
 Apps Script endpoint. This repository contains **only app code** — no
 transactions, tokens, URLs, or any personal data.
@@ -29,12 +29,12 @@ npx serve .        # or: python -m http.server 8765
 
 1. Create a **public** repo and push this folder:
    ```
-   git remote add origin https://github.com/<you>/<repo>.git
+   git remote set-url origin https://github.com/Ayallore1995/moneygraph.git
    git branch -M main
    git push -u origin main
    ```
 2. Repo → **Settings → Pages** → Source: *Deploy from a branch* → Branch: `main` / root.
-3. The site goes live at `https://<you>.github.io/<repo>/`.
+3. The site goes live at `https://ayallore1995.github.io/moneygraph/`.
 
 ## Generate an Android APK (PWABuilder / TWA)
 
@@ -42,7 +42,7 @@ npx serve .        # or: python -m http.server 8765
 2. Pick **Android** → it generates a signed/unsigned project and an
    `assetlinks.json` snippet.
 3. Commit the snippet to this repo at `.well-known/assetlinks.json`
-   (Pages serves it at `https://<you>.github.io/<repo>/.well-known/assetlinks.json`),
+   (Pages serves it at `https://ayallore1995.github.io/moneygraph/.well-known/assetlinks.json`),
    then re-run PWABuilder so the APK is treated as a trusted TWA
    (no browser UI, verified install).
 4. Download the APK and sideload it on your phone.
@@ -52,4 +52,4 @@ npx serve .        # or: python -m http.server 8765
 - No server, no analytics, no tracking — static files only.
 - Your Apps Script URL + token are entered by you in the app's Settings and
   stored only in your browser's localStorage on your device.
-- Backups go to *your* Google Drive folder ("SpendLens Backups").
+- Backups go to *your* Google Drive folder ("Money Graph Backups").

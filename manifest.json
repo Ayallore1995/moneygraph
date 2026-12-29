@@ -1,6 +1,6 @@
 {
-  "name": "SpendLens — Personal Spending Analytics",
-  "short_name": "SpendLens",
+  "name": "Money Graph",
+  "short_name": "MoneyGraph",
   "description": "Offline-first personal spending analytics: classify bank & wallet transactions, track budgets, and back up to Google Drive.",
   "start_url": ".",
   "scope": ".",
