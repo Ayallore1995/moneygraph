@@ -1,0 +1,11 @@
+# Personal data — never commit backups or exports
+*.json.bak
+fixtures/
+backups/
+*_backup_*.json
+gmail_spends*.json
+*.csv
+
+# OS / editor noise
+Thumbs.db
+.DS_Store

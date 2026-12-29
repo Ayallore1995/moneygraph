@@ -1,0 +1,37 @@
+{
+  "name": "SpendLens — Personal Spending Analytics",
+  "short_name": "SpendLens",
+  "description": "Offline-first personal spending analytics: classify bank & wallet transactions, track budgets, and back up to Google Drive.",
+  "start_url": ".",
+  "scope": ".",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#0b0e14",
+  "theme_color": "#0b0e14",
+  "icons": [
+    {
+      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='108' fill='%230b0e14'/%3E%3Ccircle cx='228' cy='228' r='132' fill='none' stroke='%236c8cff' stroke-width='34'/%3E%3Cline x1='330' y1='330' x2='428' y2='428' stroke='%236c8cff' stroke-width='34' stroke-linecap='round'/%3E%3Cpolyline points='158,248 212,192 268,238 322,164' fill='none' stroke='%233ddc97' stroke-width='34' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E",
+      "sizes": "512x512",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' fill='%230b0e14'/%3E%3Ccircle cx='256' cy='256' r='118' fill='none' stroke='%236c8cff' stroke-width='30'/%3E%3Cline x1='346' y1='346' x2='420' y2='420' stroke='%236c8cff' stroke-width='30' stroke-linecap='round'/%3E%3Cpolyline points='200,268 246,220 292,258 338,196' fill='none' stroke='%233ddc97' stroke-width='30' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E",
+      "sizes": "512x512",
+      "type": "image/svg+xml",
+      "purpose": "maskable"
+    },
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

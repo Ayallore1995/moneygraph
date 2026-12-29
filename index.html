@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#0b0e14">
+<meta name="description" content="SpendLens — offline-first personal spending analytics. Classifies bank & wallet transactions, tracks budgets, and backs up to Google Drive.">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>SpendLens — Personal Spending Analytics</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='11' cy='11' r='8' fill='none' stroke='%236c8cff' stroke-width='2'/%3E%3Cline x1='17' y1='17' x2='22' y2='22' stroke='%236c8cff' stroke-width='2' stroke-linecap='round'/%3E%3Cpolyline points='7.5,12.5 10,9.5 12.5,11.5 15,8' fill='none' stroke='%233ddc97' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='5' fill='%230b0e14'/%3E%3Ccircle cx='11' cy='11' r='7' fill='none' stroke='%236c8cff' stroke-width='2'/%3E%3Cline x1='16.5' y1='16.5' x2='21' y2='21' stroke='%236c8cff' stroke-width='2' stroke-linecap='round'/%3E%3Cpolyline points='7.5,12 10,9.5 12.5,11.5 15,8' fill='none' stroke='%233ddc97' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="app">
+
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-logo" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="11" cy="11" r="7"/><line x1="16.5" y1="16.5" x2="21" y2="21"/>
+          <polyline points="7.5,12 10,9.5 12.5,11.5 15,8"/>
+        </svg>
+      </div>
+      <div>
+        <h1>Spend<span>Lens</span></h1>
+        <p class="tagline">Personal spending analytics</p>
+      </div>
+    </div>
+    <div class="topbar-actions">
+      <button id="btnAdd" class="btn btn-primary">＋ Add</button>
+    </div>
+  </header>
+
+  <main class="views">
+
+    <!-- ══ VIEW 1 · DASHBOARD ══ -->
+    <section class="view active" id="viewDashboard" aria-label="Dashboard">
+      <!-- KPI Cards -->
+      <section class="kpi-grid" aria-label="Summary">
+        <div class="card kpi">
+          <div class="kpi-label">Total Spent <span class="kpi-month" id="kpiMonthLabel"></span></div>
+          <div class="kpi-value" id="kpiTotal">–</div>
+          <div class="kpi-sub" id="kpiTxCount"></div>
+        </div>
+        <div class="card kpi">
+          <div class="kpi-label">Monthly Budget</div>
+          <div class="kpi-value">
+            <span class="currency-affix">₹</span>
+            <input type="number" id="budgetInput" min="0" step="50" class="budget-input" aria-label="Monthly budget">
+          </div>
+          <div class="kpi-sub">Click to edit · saved automatically</div>
+        </div>
+        <div class="card kpi">
+          <div class="kpi-label">Remaining Budget</div>
+          <div class="kpi-value" id="kpiRemaining">–</div>
+          <div class="progress-wrap">
+            <div class="progress-track"><div class="progress-fill" id="budgetBar"></div></div>
+            <div class="kpi-sub" id="kpiBudgetPct"></div>
+          </div>
+        </div>
+        <div class="card kpi">
+          <div class="kpi-label">Avg Daily Spend</div>
+          <div class="kpi-value" id="kpiAvgDaily">–</div>
+          <div class="kpi-sub" id="kpiAvgSub"></div>
+        </div>
+        <div class="card kpi">
+          <div class="kpi-label">Top Category</div>
+          <div class="kpi-value kpi-topcat" id="kpiTopCat">–</div>
+          <div class="kpi-sub" id="kpiTopCatSub"></div>
+        </div>
+      </section>
+
+      <!-- Charts -->
+      <section class="charts-grid">
+        <div class="card chart-card">
+          <h2 class="card-title">Category Breakdown</h2>
+          <div class="donut-wrap">
+            <div class="donut-svg-holder">
+              <svg id="donutChart" viewBox="0 0 220 220" role="img" aria-label="Category breakdown donut chart"></svg>
+              <div class="donut-center">
+                <div class="donut-total" id="donutTotal">₹0</div>
+                <div class="donut-total-label">this month</div>
+              </div>
+            </div>
+            <ul class="legend" id="donutLegend"></ul>
+          </div>
+        </div>
+        <div class="card chart-card">
+          <h2 class="card-title">Daily Spending Trend</h2>
+          <div class="trend-holder">
+            <svg id="trendChart" role="img" aria-label="Daily spending trend chart"></svg>
+          </div>
+        </div>
+      </section>
+    </section>
+
+    <!-- ══ VIEW 2 · TRANSACTIONS ══ -->
+    <section class="view" id="viewTransactions" aria-label="Transactions">
+      <!-- Filters -->
+      <section class="card filters-card">
+        <div class="filters">
+          <div class="filter search-filter">
+            <input type="search" id="searchInput" placeholder="Search merchant or note…" aria-label="Search expenses">
+          </div>
+          <select id="categoryFilter" aria-label="Filter by category"></select>
+          <input type="month" id="monthSelect" aria-label="Select month">
+          <select id="sortSelect" aria-label="Sort expenses">
+            <option value="date-desc">Newest first</option>
+            <option value="date-asc">Oldest first</option>
+            <option value="amount-desc">Amount: high → low</option>
+            <option value="amount-asc">Amount: low → high</option>
+          </select>
+          <label class="toggle" title="Include bank/wallet transfer rows in the list (they never count as spend)">
+            <input type="checkbox" id="chkShowTransfers"> Transfers
+          </label>
+          <label class="toggle" title="Show ignored transactions instead of the normal list">
+            <input type="checkbox" id="chkShowIgnored"> Ignored
+          </label>
+          <span class="result-count" id="resultCount"></span>
+        </div>
+      </section>
+
+      <!-- Expense list -->
+      <section class="card table-card">
+        <div class="table-scroll">
+          <table class="expense-table">
+            <thead>
+              <tr>
+                <th>Date</th>
+                <th>Merchant / Description</th>
+                <th>Category</th>
+                <th>Payment</th>
+                <th class="num">Amount</th>
+                <th class="actions-col">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="expenseTbody"></tbody>
+          </table>
+        </div>
+        <div class="empty-state hidden" id="emptyState">No expenses match your filters.</div>
+      </section>
+    </section>
+
+    <!-- ══ VIEW 3 · SETTINGS & DATA ══ -->
+    <section class="view" id="viewSettings" aria-label="Settings and data">
+      <div class="card settings-card">
+        <h2 class="card-title">☁️ Sync &amp; Backup</h2>
+        <div class="settings-list">
+          <button id="btnSyncGmail" class="btn btn-ghost settings-btn" title="Sync spends from Gmail via your Apps Script Web App — click again while syncing to stop &amp; resume later">🔄 Sync Gmail</button>
+          <p class="settings-hint">Pulls spends from Gmail through your Apps Script Web App. Click again while syncing to stop — progress is saved and you can resume later.</p>
+          <button id="btnBackupNow" class="btn btn-ghost settings-btn" title="Save a full backup of all SpendLens data to the ‘SpendLens Backups’ folder in your Google Drive">💾 Backup to Drive now</button>
+          <p class="settings-hint">Uses the same Apps Script URL &amp; token as Gmail Sync. The app also auto-backs-up once per day whenever you open it (latest save of the day wins).</p>
+          <button id="btnDownloadBackup" class="btn btn-ghost settings-btn" title="Download a full backup of all SpendLens data as a JSON file — no internet or setup needed">⬇ Download backup JSON</button>
+          <p class="settings-hint">Saves a full JSON backup straight to this device — works offline, and is the easiest way to move your data to a new phone.</p>
+        </div>
+      </div>
+
+      <div class="card settings-card">
+        <h2 class="card-title">📦 Import / Export</h2>
+        <div class="settings-list">
+          <button id="btnImport" class="btn btn-ghost settings-btn" title="Import SpendLens backup JSON, Axio CSV, Swiggy raw JSON, or Gmail export JSON">⬆ Import</button>
+          <p class="settings-hint">Accepts SpendLens backup JSON, Axio CSV, Swiggy raw JSON, or Gmail export JSON.</p>
+          <button id="btnExport" class="btn btn-ghost settings-btn" title="Export visible expenses as CSV">⬇ Export CSV</button>
+          <p class="settings-hint">Exports the rows currently visible in the Transactions list.</p>
+        </div>
+        <input type="file" id="importFile" accept=".json,.csv" multiple class="hidden" aria-hidden="true">
+      </div>
+
+      <div class="card settings-card danger-zone">
+        <h2 class="card-title">⚠️ Danger Zone</h2>
+        <div class="settings-list">
+          <button id="btnReset" class="btn btn-ghost settings-btn" title="Reset to demo data">↺ Reset Demo</button>
+          <button id="btnClearAll" class="btn btn-ghost settings-btn" title="Delete ALL expenses (imports and demo data)">🗑 Clear All</button>
+        </div>
+      </div>
+
+      <footer class="footer">Data is stored locally in your browser · SpendLens</footer>
+    </section>
+
+  </main>
+
+  <!-- Bottom navigation (mobile-first) -->
+  <nav class="bottom-nav" aria-label="Primary">
+    <button class="nav-btn active" id="navDashboard" data-view="viewDashboard" aria-label="Dashboard">
+      <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/>
+        <rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/>
+      </svg>
+      <span>Dashboard</span>
+    </button>
+    <button class="nav-btn" id="navTransactions" data-view="viewTransactions" aria-label="Transactions">
+      <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/>
+        <circle cx="4" cy="6" r="1" fill="currentColor" stroke="none"/><circle cx="4" cy="12" r="1" fill="currentColor" stroke="none"/><circle cx="4" cy="18" r="1" fill="currentColor" stroke="none"/>
+      </svg>
+      <span>Transactions</span>
+    </button>
+    <button class="nav-btn" id="navSettings" data-view="viewSettings" aria-label="Settings and data">
+      <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <circle cx="12" cy="12" r="3"/>
+        <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+      </svg>
+      <span>Settings</span>
+    </button>
+  </nav>
+</div>
+
+<!-- Add / Edit Modal -->
+<div class="modal-overlay hidden" id="modalOverlay">
+  <div class="modal card" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-head">
+      <h2 id="modalTitle">Add Expense</h2>
+      <button class="icon-btn" id="btnCloseModal" aria-label="Close">✕</button>
+    </div>
+    <form id="expenseForm" class="expense-form" novalidate>
+      <input type="hidden" id="expenseId">
+      <div class="form-row">
+        <div class="field">
+          <label for="fAmount">Amount (₹)</label>
+          <input type="number" id="fAmount" min="0.01" step="0.01" required placeholder="0.00">
+        </div>
+        <div class="field">
+          <label for="fDate">Date</label>
+          <input type="date" id="fDate" required>
+        </div>
+      </div>
+      <div class="field">
+        <label for="fMerchant">Merchant / Description</label>
+        <input type="text" id="fMerchant" required placeholder="e.g. Whole Foods" maxlength="80">
+      </div>
+      <div class="form-row">
+        <div class="field">
+          <label for="fCategory">Category</label>
+          <select id="fCategory"></select>
+        </div>
+        <div class="field">
+          <label for="fMethod">Payment Method</label>
+          <select id="fMethod">
+            <option>Credit Card</option>
+            <option>Debit Card</option>
+            <option>Cash</option>
+            <option>Bank Transfer</option>
+            <option>Digital Wallet</option>
+          </select>
+        </div>
+      </div>
+      <div class="field">
+        <label for="fNote">Note <span class="optional">(optional)</span></label>
+        <textarea id="fNote" rows="2" maxlength="200" placeholder="Anything worth remembering…"></textarea>
+      </div>
+      <div class="form-error hidden" id="formError"></div>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-ghost" id="btnCancelModal">Cancel</button>
+        <button type="submit" class="btn btn-primary" id="btnSaveExpense">Save Expense</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Gmail Sync Settings Modal -->
+<div class="modal-overlay hidden" id="gmailOverlay">
+  <div class="modal card" role="dialog" aria-modal="true" aria-labelledby="gmailTitle">
+    <div class="modal-head">
+      <h2 id="gmailTitle">Gmail Sync Settings</h2>
+      <button class="icon-btn" id="btnCloseGmail" aria-label="Close">✕</button>
+    </div>
+    <form id="gmailForm" class="expense-form" novalidate>
+      <div class="field">
+        <label for="gsUrl">Apps Script Web App URL</label>
+        <input type="url" id="gsUrl" placeholder="https://script.google.com/macros/s/…/exec" required>
+      </div>
+      <div class="field">
+        <label for="gsToken">Sync Token</label>
+        <input type="text" id="gsToken" placeholder="The SYNC_TOKEN value from your gmail_sync.gs" required>
+      </div>
+      <div class="field">
+        <label for="gsMonths">History to sync <span class="optional">(chunked month-by-month to stay under Gmail's rate limit)</span></label>
+        <select id="gsMonths">
+          <option value="3">Last 3 months</option>
+          <option value="6">Last 6 months</option>
+          <option value="12" selected>Last 12 months</option>
+          <option value="24">Last 24 months</option>
+          <option value="36">Last 36 months</option>
+        </select>
+      </div>
+      <p class="form-hint">In Gmail → Apps Script, set <code>SYNC_TOKEN</code> to a secret value, then <em>Deploy → New deployment → Web app</em> (Execute as: Me, Who has access: Anyone). The URL looks like <code>https://script.google.com/macros/s/…/exec</code>. Sync pauses between pages and saves progress along the way — if it pauses or you stop it, click <strong>Sync Gmail</strong> again to resume where it left off.</p>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-ghost" id="btnCancelGmail">Cancel</button>
+        <button type="submit" class="btn btn-primary">Save &amp; Sync</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div class="toast hidden" id="toast" role="status"></div>
+
+<script src="engine.js"></script>
+<script src="app.js"></script>
+<script>
+  // PWA service worker — silent failure keeps the app fully usable without it
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', function () {
+      navigator.serviceWorker.register('sw.js').catch(function () { /* offline caching unavailable */ });
+    });
+  }
+</script>
+</body>
+</html>
