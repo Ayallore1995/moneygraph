@@ -5,6 +5,11 @@ your device (IndexedDB) and in your own Google Drive backups via your personal
 Apps Script endpoint. This repository contains **only app code** — no
 transactions, tokens, URLs, or any personal data.
 
+> **About this project**
+> This is an experiment to check the capabilities of **Qwen4-35B-A3B running locally** on a single
+> consumer GPU. The entire app — design, code, Android build, and releases — was produced by a local
+> LLM as a capability test. It is a personal project, not a commercial product.
+
 ## Files
 
 | File | Purpose |

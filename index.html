@@ -26,7 +26,7 @@
         </svg>
       </div>
       <div>
-        <h1>Spend<span>Lens</span></h1>
+        <h1>Money<span>Graph</span></h1>
         <p class="tagline">Personal spending analytics</p>
       </div>
     </div>
@@ -39,12 +39,24 @@
 
     <!-- ══ VIEW 1 · DASHBOARD ══ -->
     <section class="view active" id="viewDashboard" aria-label="Dashboard">
+      <!-- In-app update banner — shown only when a newer GitHub release exists -->
+      <div class="card update-banner hidden" id="updateBanner" role="status">
+        <span class="update-banner-text">🆕 Update available — <strong id="updateBannerTag"></strong></span>
+        <button id="btnUpdateNow" class="btn btn-sm btn-primary" type="button">⬇ Update now</button>
+        <button id="btnUpdateDismiss" class="update-banner-close" type="button" aria-label="Dismiss update reminder">✕</button>
+      </div>
+
       <!-- KPI Cards -->
       <section class="kpi-grid" aria-label="Summary">
         <div class="card kpi">
           <div class="kpi-label">Total Spent <span class="kpi-month" id="kpiMonthLabel"></span></div>
           <div class="kpi-value" id="kpiTotal">–</div>
           <div class="kpi-sub" id="kpiTxCount"></div>
+        </div>
+        <div class="card kpi">
+          <div class="kpi-label">Income</div>
+          <div class="kpi-value" id="kpiIncome">–</div>
+          <div class="kpi-sub" id="kpiIncomeSub"></div>
         </div>
         <div class="card kpi">
           <div class="kpi-label">Monthly Budget</div>
@@ -168,6 +180,15 @@
           <p class="settings-hint">Exports the rows currently visible in the Transactions list.</p>
         </div>
         <input type="file" id="importFile" accept=".json,.csv" multiple class="hidden" aria-hidden="true">
+      </div>
+
+      <div class="card settings-card">
+        <h2 class="card-title">ℹ️ About &amp; Updates</h2>
+        <div class="settings-list">
+          <p class="settings-hint" id="aboutVersion">Version –</p>
+          <button id="btnCheckUpdate" class="btn btn-ghost settings-btn" title="Check GitHub for a newer release of the app">🔄 Check for updates</button>
+          <p class="settings-hint">The app checks for new releases automatically when you open it. On Android, “Update now” downloads the new APK in your browser — tap the downloaded file to install; your data is kept.</p>
+        </div>
       </div>
 
       <div class="card settings-card danger-zone">

@@ -60,6 +60,7 @@ let transactions = [];          // engine-classified (clones of raw rows)
 let analyticsAll = null;        // engine analytics over all transactions
 let analyticsMonth = null;      // engine analytics over selected month scope
 let monthSpends = [];
+let monthIncome = 0;             // sum of kind='income' amounts in the selected month scope
 let tableSource = [];           // rows shown in table/CSV (spends + income/refund/reimbursement)
 let ignoredSource = [];         // month-scoped rows flagged `ignored` (shown when showIgnored toggle is on)
 let editingTxId = null;
@@ -442,6 +443,10 @@ function computeAllAnalytics() {
   // KPI/analytics math stays counts-only; the TABLE/CSV source additionally includes
   // income/refund/reimbursement rows (engine marks those countsAsSpend=false).
   monthSpends = activeScoped.filter(t => t.countsAsSpend && !t.duplicateOf);
+  // income KPI — purely additive; spend math above/below is untouched
+  monthIncome = activeScoped
+    .filter(t => t.kind === 'income' && !t.duplicateOf)
+    .reduce((sum, t) => sum + (t.amount || 0), 0);
   tableSource = activeScoped.filter(t => !t.duplicateOf &&
     (t.countsAsSpend || t.kind === 'income' || t.kind === 'refund' || t.kind === 'reimbursement'));
   if (filters.showTransfers) {
@@ -457,6 +462,20 @@ function renderKPIs() {
   $('kpiTotal').textContent = fmtMoney(analyticsMonth.totalSpend);
   const all = analyticsAll || {};
   $('kpiTxCount').textContent = `${monthSpends.length} spends this month · all time ${fmtMoney(all.totalSpend || 0)} (${(all.spendCount || 0).toLocaleString('en-IN')} spends)`;
+
+  // income KPI (month-scoped, ignore-filtered; no effect on spend math)
+  const incEl = $('kpiIncome');
+  const incSub = $('kpiIncomeSub');
+  incEl.textContent = fmtMoney(monthIncome);
+  incEl.style.color = monthIncome > 0 ? 'var(--green)' : '';
+  if (!monthIncome) {
+    incSub.textContent = 'No income recorded';
+    incSub.style.color = '';
+  } else {
+    const net = monthIncome - (analyticsMonth.totalSpend || 0);
+    incSub.textContent = net >= 0 ? `Net saved ${fmtMoney(net)}` : `Net -${fmtMoney(-net)}`;
+    incSub.style.color = net >= 0 ? '' : 'var(--amber)';
+  }
 
   // budget remaining
   const rem = budget - (analyticsMonth.totalSpend || 0);
@@ -1401,6 +1420,141 @@ function switchView(viewId) {
   try { localStorage.setItem(VIEW_KEY, viewId); } catch (_) { /* private mode / quota */ }
 }
 
+/* ---------- in-app updater (GitHub latest release) ---------- */
+// Bump by hand with every release — must match the GitHub tag (without "v").
+const APP_VERSION = '1.1.0';
+const RELEASES_API = 'https://api.github.com/repos/Ayallore1995/moneygraph/releases/latest';
+const UPDATE_DISMISS_KEY = 'moneygraph.update.dismissed.v1';
+
+let latestRelease = null; // { tag, version, apkUrl, pageUrl }
+
+function parseVersion(v) {
+  return String(v || '')
+    .replace(/^v/i, '')
+    .split('.')
+    .map(n => parseInt(n, 10) || 0);
+}
+
+// returns >0 when a > b, <0 when a < b, 0 when equal; unequal segment counts compare numerically per segment
+function compareVersions(a, b) {
+  const pa = parseVersion(a);
+  const pb = parseVersion(b);
+  const len = Math.max(pa.length, pb.length);
+  for (let i = 0; i < len; i++) {
+    const na = pa[i] || 0;
+    const nb = pb[i] || 0;
+    if (na !== nb) return na > nb ? 1 : -1;
+  }
+  return 0;
+}
+
+function isNativeApp() {
+  try {
+    return !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform());
+  } catch (_) { return false; }
+}
+
+async function fetchLatestRelease() {
+  const res = await fetch(RELEASES_API, { headers: { Accept: 'application/vnd.github+json' } });
+  if (!res.ok) throw new Error(res.status === 403 ? 'GitHub rate limit hit' : 'HTTP ' + res.status);
+  const rel = await res.json();
+  if (!rel || !rel.tag_name) throw new Error('no release info');
+  const tag = String(rel.tag_name).trim();
+  const version = tag.replace(/^v/i, '');
+  let apkUrl = '';
+  let pageUrl = rel.html_url || '';
+  if (Array.isArray(rel.assets)) {
+    const apk = rel.assets.find(a => a && a.name && a.name.toLowerCase().endsWith('.apk'));
+    if (apk) {
+      apkUrl = apk.browser_download_url || '';
+      if (!pageUrl) pageUrl = apk.url || '';
+    }
+  }
+  return { tag, version, apkUrl, pageUrl };
+}
+
+function renderUpdateBanner(rel) {
+  const banner = $('updateBanner');
+  if (!banner) return;
+  const tagEl = $('updateBannerTag');
+  if (tagEl) tagEl.textContent = rel.tag;
+  const btn = $('btnUpdateNow');
+  if (btn) btn.textContent = isNativeApp() ? '⬇ Update now' : '🔄 Reload to update';
+  banner.classList.remove('hidden');
+}
+
+function updateDismissedFor(tag) {
+  try {
+    const dismissed = JSON.parse(localStorage.getItem(UPDATE_DISMISS_KEY) || '[]');
+    return Array.isArray(dismissed) && dismissed.includes(tag);
+  } catch (_) { return false; }
+}
+
+function rememberDismissedTag(tag) {
+  try {
+    let list = JSON.parse(localStorage.getItem(UPDATE_DISMISS_KEY) || '[]');
+    if (!Array.isArray(list)) list = [];
+    if (!list.includes(tag)) list.push(tag);
+    localStorage.setItem(UPDATE_DISMISS_KEY, JSON.stringify(list));
+  } catch (_) { /* private mode / quota */ }
+}
+
+// isManual=true → toast feedback (from Settings); auto-check on load stays silent
+async function checkForUpdate(isManual) {
+  try {
+    latestRelease = await fetchLatestRelease();
+  } catch (err) {
+    if (isManual) showToast('Couldn\'t check for updates: ' + (err && err.message ? err.message : 'network error'));
+    return null;
+  }
+  const rel = latestRelease;
+  const newer = compareVersions(rel.version, APP_VERSION) > 0;
+  if (isManual) {
+    if (newer) showToast('Update available: ' + rel.tag + ' — tap Update now', { label: 'Update now', onClick: () => runUpdateNow() });
+    else showToast('You\'re up to date (v' + APP_VERSION + ')');
+  }
+  if (newer && !updateDismissedFor(rel.tag)) renderUpdateBanner(rel);
+  return rel;
+}
+
+async function runUpdateNow() {
+  const rel = latestRelease || await checkForUpdate(false);
+  if (!rel) {
+    showToast('Couldn\'t check for updates — try again.');
+    return;
+  }
+  const url = rel.apkUrl || rel.pageUrl;
+  if (!url) {
+    showToast('No download link found in the release.');
+    return;
+  }
+  if (isNativeApp()) {
+    // prefer the Capacitor Browser plugin (opens in the system browser);
+    // fall back to window.open when the plugin isn't registered
+    try {
+      const cap = window.Capacitor || {};
+      const browser = cap.Browser || (cap.Plugins && cap.Plugins.Browser);
+      if (browser && typeof browser.open === 'function') {
+        await browser.open({ url, opensInApp: false });
+        return;
+      }
+    } catch (_) { /* fall through */ }
+    try { window.open(url, '_system'); } catch (_) { /* ignore */ }
+    try { window.open(url, '_blank'); } catch (_) { /* ignore */ }
+    showToast('Opening download page in your browser…');
+  } else {
+    // web: refresh the service-worker cache, then reload into the new build
+    showToast('Updating… the page will reload.');
+    try {
+      if ('serviceWorker' in navigator) {
+        const regs = await navigator.serviceWorker.getRegistrations();
+        await Promise.all(regs.map(r => r.update()));
+      }
+    } catch (_) { /* ignore — reload anyway */ }
+    window.location.reload();
+  }
+}
+
 /* ---------- init ---------- */
 let resizeTimer = null;
 function init() {
@@ -1569,7 +1723,21 @@ function init() {
     resizeTimer = setTimeout(renderTrend, 150);
   });
 
+  // in-app updater — settings button + banner controls
+  const aboutVersionEl = $('aboutVersion');
+  if (aboutVersionEl) aboutVersionEl.textContent = 'Version ' + APP_VERSION;
+  $('btnCheckUpdate').addEventListener('click', () => checkForUpdate(true));
+  $('btnUpdateNow').addEventListener('click', () => runUpdateNow());
+  $('btnUpdateDismiss').addEventListener('click', () => {
+    const tagEl = $('updateBannerTag');
+    if (tagEl && tagEl.textContent) rememberDismissedTag(tagEl.textContent);
+    $('updateBanner').classList.add('hidden');
+  });
+
   loadState();
+
+  // silent auto-check shortly after startup (failures stay silent)
+  setTimeout(() => checkForUpdate(false), 4000);
 }
 
 document.addEventListener('DOMContentLoaded', init);

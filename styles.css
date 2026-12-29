@@ -275,6 +275,36 @@ body {
 }
 .toast-action:hover { filter: brightness(1.08); }
 
+/* ── update banner (shown when a newer GitHub release exists) ── */
+.update-banner {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  border-color: var(--accent);
+  padding: 10px 44px 10px 14px;
+  margin-bottom: 14px;
+}
+
+.update-banner-text { flex: 1 1 auto; font-size: 0.9rem; color: var(--text); }
+.update-banner-text strong { color: var(--accent); }
+
+.update-banner-close {
+  position: absolute;
+  top: 6px;
+  right: 10px;
+  background: none;
+  border: none;
+  color: var(--text-dim);
+  font-size: 0.85rem;
+  cursor: pointer;
+  padding: 4px 6px;
+  line-height: 1;
+}
+
+.update-banner-close:hover { color: var(--text); }
+
 .hidden { display: none !important; }
 .footer { text-align: center; margin-top: 26px; font-size: 0.75rem; color: var(--text-faint); }
 
