@@ -111,25 +111,6 @@ body {
 .kpi-value { font-size: 1.65rem; font-weight: 700; letter-spacing: -0.02em; display: flex; align-items: center; gap: 4px; }
 .kpi-topcat { font-size: 1.2rem; line-height: 1.25; }
 .kpi-sub { font-size: 0.78rem; color: var(--text-faint); }
-.currency-affix { color: var(--text-dim); font-size: 1.1rem; font-weight: 600; }
-
-.budget-input {
-  width: 130px; font-family: inherit; font-size: 1.45rem; font-weight: 700;
-  background: rgba(255,255,255,0.05); border: 1px solid var(--card-border);
-  border-radius: 8px; color: var(--text); padding: 4px 10px;
-  transition: border-color .12s ease;
-}
-.budget-input:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-glow); }
-
-.progress-wrap { display: flex; flex-direction: column; gap: 6px; margin-top: 4px; }
-.progress-track { height: 8px; border-radius: 99px; background: rgba(255,255,255,0.08); overflow: hidden; }
-.progress-fill {
-  height: 100%; width: 0%; border-radius: 99px;
-  background: linear-gradient(90deg, var(--green), #6ee7c7);
-  transition: width .5s cubic-bezier(.2,.8,.2,1), background .3s ease;
-}
-.progress-fill.warn { background: linear-gradient(90deg, var(--amber), #ffd98a); }
-.progress-fill.over { background: linear-gradient(90deg, var(--red), #ff96a5); }
 
 /* ---------- Charts ---------- */
 .charts-grid { display: grid; gap: 14px; grid-template-columns: 5fr 7fr; margin-bottom: 16px; }

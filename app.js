@@ -477,24 +477,6 @@ function renderKPIs() {
     incSub.style.color = net >= 0 ? '' : 'var(--amber)';
   }
 
-  // budget remaining
-  const rem = budget - (analyticsMonth.totalSpend || 0);
-  const remEl = $('kpiRemaining');
-  remEl.textContent = rem >= 0 ? fmtMoney(rem) : '-' + fmtMoney(-rem);
-  remEl.style.color = rem >= 0 ? '' : 'var(--red)';
-
-  const pct = budget > 0 ? Math.round((analyticsMonth.totalSpend || 0) / budget * 100) : 0;
-  const bar = $('budgetBar');
-  // #budgetBar IS the .progress-fill element itself (index.html:55) — querySelector only
-  // searches descendants, so accept the element directly when it already carries the class.
-  const fill = bar ? (bar.classList.contains('progress-fill') ? bar : bar.querySelector('.progress-fill')) : null;
-  if (fill) {
-    fill.style.width = Math.min(pct, 100) + '%';
-    fill.classList.toggle('over', pct > 100);
-    fill.classList.toggle('warn', pct >= 80 && pct <= 100);
-  }
-  $('kpiBudgetPct').textContent = budget > 0 ? `${pct}% of ${fmtMoney(budget)} budget` : 'No budget set';
-
   // avg daily (over days with spend in month, from engine byDay)
   const byDay = analyticsMonth.byDay || [];
   const spendDays = byDay.length || 1;
@@ -1422,7 +1404,7 @@ function switchView(viewId) {
 
 /* ---------- in-app updater (GitHub latest release) ---------- */
 // Bump by hand with every release — must match the GitHub tag (without "v").
-const APP_VERSION = '1.1.0';
+const APP_VERSION = '1.2.0';
 const RELEASES_API = 'https://api.github.com/repos/Ayallore1995/moneygraph/releases/latest';
 const UPDATE_DISMISS_KEY = 'moneygraph.update.dismissed.v1';
 
@@ -1596,18 +1578,6 @@ function init() {
   let initialView = 'viewDashboard';
   try { initialView = localStorage.getItem(VIEW_KEY) || 'viewDashboard'; } catch (_) { /* ignore */ }
   switchView(initialView);
-
-  // budget
-  const budgetInput = $('budgetInput');
-  budgetInput.value = budget;
-  budgetInput.addEventListener('change', (e) => {
-    const v = Math.max(0, Number(e.target.value) || 0);
-    budget = v;
-    e.target.value = v;
-    saveState();
-    renderKPIs();
-    renderDonut();
-  });
 
   // table actions (event delegation)
   $('expenseTbody').addEventListener('click', (e) => {
